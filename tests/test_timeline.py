@@ -108,3 +108,9 @@ def test_keyframe_before_uses_the_index_only_where_it_covers():
     assert c.keyframe_before(-0.5) is None
     assert c.keyframes() == [0.0, 1.0, 2.0, 3.0]
     assert Chunk("b.mp4", 0, 10.0).keyframes() == []  # no ffprobe: unknown
+
+def test_from_folder_sorts_numbers_as_numbers(tmp_path):
+    for name in ("clip10.mp4", "clip2.mp4", "clip1.mp4"):
+        (tmp_path / name).write_bytes(b"")
+    s = Source.from_folder(str(tmp_path))
+    assert [os.path.basename(c.path) for c in s.chunks] == ["clip1.mp4", "clip2.mp4", "clip10.mp4"]
