@@ -15,11 +15,12 @@ GAP_TOLERANCE = 1.5     # seconds: names are whole seconds, so a smaller hole be
 PREFETCH_LEAD = 3.0     # seconds of media before a chunk ends when the next chunk's decoders start
 _DAY = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 _STAMP = re.compile(r"(\d{4}-\d{2}-\d{2})[ _T](\d{2})[-.:](\d{2})[-.:](\d{2})")
+_COMPACT = re.compile(r"(?<!\d)(\d{4})(\d{2})(\d{2})[-_](\d{2})(\d{2})(\d{2})(?!\d)")
 _CLOCK = re.compile(r"^(\d{2})-(\d{2})-(\d{2})(?:-(\d+))?$")
 
 def parse_start(path):
     """(wall-clock start in epoch seconds, same-second index) from <YYYY-MM-DD>/<HH-MM-SS[-n]>.ext or a name holding
-    "YYYY-MM-DD HH-MM-SS"; (None, 0) if neither."""
+    "YYYY-MM-DD HH-MM-SS" or "YYYYMMDD_HHMMSS"; (None, 0) if none of these."""
     stem = os.path.splitext(os.path.basename(path))[0]
     day = os.path.basename(os.path.dirname(os.path.abspath(path)))
     m = _CLOCK.match(stem)
@@ -34,6 +35,12 @@ def parse_start(path):
         try:
             return time.mktime(time.strptime(f"{m[1]} {m[2]}-{m[3]}-{m[4]}", "%Y-%m-%d %H-%M-%S")), 0
         except ValueError:
+            pass
+    m = _COMPACT.search(stem)
+    if m:
+        try:
+            return time.mktime(time.strptime("".join(m.groups()), "%Y%m%d%H%M%S")), 0
+        except (ValueError, OverflowError):
             pass
     return None, 0
 
