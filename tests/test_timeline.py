@@ -120,3 +120,11 @@ def test_keyframe_before_uses_the_index_only_where_it_covers():
     assert c.keyframe_before(-0.5) is None
     assert c.keyframes() == [0.0, 1.0, 2.0, 3.0]
     assert Chunk("b.mp4", 0, 10.0).keyframes() == []  # no ffprobe: unknown
+
+def test_parse_start_reads_compact_names():
+    want = (time.mktime((2025, 3, 4, 14, 2, 8, 0, 0, -1)), 0)
+    assert parse_start("20250304_140208.mp4") == want
+    assert parse_start("20250304-140208.mp4") == want
+    assert parse_start("VID_20250304_140208.mp4") == want
+    assert parse_start("20250230_140208.mp4") == (None, 0)
+    assert parse_start("920250304_1402081.mp4") == (None, 0)
