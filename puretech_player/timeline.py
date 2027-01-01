@@ -54,7 +54,7 @@ def _rate(text):
 def _natural(name):
     """Sort key that compares the numbers in a name as numbers, so clip2 comes before clip10."""
     parts = re.split(r"(\d+)", name)
-    return [int(p) if p.isdigit() else p for p in parts], name
+    return [int(p) if p.isdecimal() else p for p in parts], name
 
 def probe(path, ffprobe):
     """What playback needs to know about one file: duration, start_time, video and audio stream facts."""
